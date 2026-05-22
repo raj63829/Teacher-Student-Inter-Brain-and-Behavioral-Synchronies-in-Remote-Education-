@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Visualizations — IBS EduAnalytics{% endblock %}
+{% block page_title %}<i class="fa-solid fa-chart-pie me-2" style="color:#38bdf8"></i>Data Visualizations{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Pie Charts Row -->
+  <div class="col-md-4">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-pie me-2" style="color:#38bdf8"></i>Gender Distribution</div>
+      <div class="card-body"><canvas id="genderChart" height="200"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-pie me-2" style="color:#a78bfa"></i>Remote Condition Split</div>
+      <div class="card-body"><canvas id="conditionChart" height="200"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-pie me-2" style="color:#34d399"></i>Learning Class Distribution</div>
+      <div class="card-body"><canvas id="classChart" height="200"></canvas></div>
+    </div>
+  </div>
+
+  <!-- IBS Comparison Bar -->
+  <div class="col-md-8">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-bar me-2" style="color:#38bdf8"></i>IBS Scores: Webcam vs Voice</div>
+      <div class="card-body"><canvas id="ibsCompareChart" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-wave-square me-2" style="color:#fb923c"></i>Avg Sync Metrics</div>
+      <div class="card-body"><canvas id="avgSyncChart" height="200"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Line Chart -->
+  <div class="col-md-6">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-line me-2" style="color:#38bdf8"></i>Learning Score by Age Group</div>
+      <div class="card-body"><canvas id="ageLineChart" height="140"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-line me-2" style="color:#a78bfa"></i>Avg Learning Score by Attention Level</div>
+      <div class="card-body"><canvas id="attnLineChart" height="140"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cd = {{ chart_data|safe }};
+
+Chart.defaults.color = '#94a3b8';
+
+function pieChart(id, labels, data, bgColors) {
+  new Chart(document.getElementById(id).getContext('2d'), {
+    type: 'pie',
+    data: { labels, datasets: [{ data, backgroundColor: bgColors, borderColor: '#1e293b', borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color:'#94a3b8', padding:10, font:{ size:11 } } } } }
+  });
+}
+
+pieChart('genderChart',
+  Object.keys(cd.gender_dist), Object.values(cd.gender_dist),
+  ['rgba(56,189,248,0.8)', 'rgba(167,139,250,0.8)', 'rgba(52,211,153,0.8)']
+);
+pieChart('conditionChart',
+  Object.keys(cd.condition_dist), Object.values(cd.condition_dist),
+  ['rgba(56,189,248,0.8)', 'rgba(251,146,60,0.8)']
+);
+pieChart('classChart',
+  Object.keys(cd.class_dist), Object.values(cd.class_dist),
+  ['rgba(248,113,113,0.8)', 'rgba(251,146,60,0.8)', 'rgba(52,211,153,0.8)']
+);
+
+// IBS comparison bar
+new Chart(document.getElementById('ibsCompareChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: cd.ibs_comparison.labels,
+    datasets: [
+      { label: 'Webcam', data: cd.ibs_comparison.webcam, backgroundColor: 'rgba(56,189,248,0.75)', borderRadius: 6 },
+      { label: 'Voice', data: cd.ibs_comparison.voice, backgroundColor: 'rgba(167,139,250,0.75)', borderRadius: 6 },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+    scales: { x: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } }, y: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } } }
+  }
+});
+
+// Avg sync doughnut
+new Chart(document.getElementById('avgSyncChart').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(cd.avg_scores),
+    datasets: [{ data: Object.values(cd.avg_scores),
+      backgroundColor: ['rgba(56,189,248,0.8)', 'rgba(167,139,250,0.8)', 'rgba(52,211,153,0.8)', 'rgba(251,146,60,0.8)', 'rgba(248,113,113,0.8)'],
+      borderColor: '#1e293b', borderWidth: 2
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position:'bottom', labels: { color:'#94a3b8', font:{ size:10 } } } } }
+});
+
+// Age line chart
+new Chart(document.getElementById('ageLineChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: cd.age_learning.labels,
+    datasets: [{ label: 'Avg Learning Score', data: cd.age_learning.values,
+      borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, tension: 0.4, pointRadius: 6, pointBackgroundColor: '#38bdf8' }]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+    scales: { x: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } }, y: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } } }
+  }
+});
+
+// Attention line chart
+new Chart(document.getElementById('attnLineChart').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: cd.attn_learning.labels,
+    datasets: [{ label: 'Avg Learning Score by Attention', data: cd.attn_learning.values,
+      borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.1)', fill: true, tension: 0.4, pointRadius: 6, pointBackgroundColor: '#a78bfa' }]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+    scales: { x: { ticks: { color:'#94a3b8', font:{ size:9 } }, grid: { color:'#334155' } }, y: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } } }
+  }
+});
+</script>
+{% endblock %}

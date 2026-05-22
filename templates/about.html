@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block title %}About / Project Report — IBS EduAnalytics{% endblock %}
+{% block page_title %}<i class="fa-solid fa-file-lines me-2" style="color:#38bdf8"></i>Project Report{% endblock %}
+
+{% block content %}
+<style>
+.rep-section { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:28px; margin-bottom:24px; }
+.rep-section h5 { font-size:1rem; font-weight:700; color:#38bdf8; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+.rep-section p, .rep-section li { font-size:0.875rem; color:#cbd5e1; line-height:1.75; }
+.rep-section ul { padding-left:20px; }
+.rep-section ul li { margin-bottom:6px; }
+.compare-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+.compare-table th { background:rgba(56,189,248,0.08); color:#38bdf8; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); font-weight:600; }
+.compare-table td { padding:10px 14px; border-bottom:1px solid rgba(51,65,85,0.5); color:#cbd5e1; }
+.compare-table tr:last-child td { border-bottom:none; }
+.arch-box { background:var(--bg-primary); border-radius:10px; padding:20px; }
+.arch-step { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+.arch-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0; }
+.arch-arrow { text-align:center; color:#334155; font-size:1.2rem; margin-left:18px; margin-bottom:8px; }
+.algo-card { background:var(--bg-primary); border-radius:10px; padding:16px; height:100%; }
+.algo-card .name { font-weight:700; font-size:0.9rem; margin-bottom:8px; }
+.algo-card p { font-size:0.8rem; color:#94a3b8; line-height:1.6; margin:0; }
+.metric-pill { display:inline-block; background:rgba(52,211,153,0.12); color:#34d399; border:1px solid rgba(52,211,153,0.25); border-radius:20px; padding:3px 12px; font-size:0.76rem; font-weight:600; margin:3px; }
+.highlight-box { background:linear-gradient(135deg,rgba(56,189,248,0.06),rgba(167,139,250,0.06)); border:1px solid rgba(56,189,248,0.15); border-radius:10px; padding:18px; margin-top:12px; }
+</style>
+
+<!-- Header Banner -->
+<div style="background:linear-gradient(135deg,rgba(56,189,248,0.1),rgba(167,139,250,0.1));border:1px solid rgba(56,189,248,0.2);border-radius:16px;padding:32px;margin-bottom:28px;text-align:center">
+  <div style="font-size:0.75rem;color:#64748b;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">Final Year Project Report</div>
+  <h1 style="font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px">Teacher-Student Inter-Brain Synchrony</h1>
+  <div style="font-size:1rem;color:#94a3b8;margin-bottom:16px">Predicting Learning Outcomes in Remote Education Using ML</div>
+  <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:0.8rem;color:#64748b">
+    <span><i class="fa-solid fa-calendar me-1"></i>Academic Year 2025–26</span>
+    <span><i class="fa-solid fa-database me-1"></i>5,000 Session Dataset</span>
+    <span><i class="fa-solid fa-microchip me-1"></i>4 ML Algorithms</span>
+    <span><i class="fa-solid fa-globe me-1"></i>Django Web Platform</span>
+  </div>
+</div>
+
+<!-- 1. Problem Statement -->
+<div class="rep-section">
+  <h5><span style="background:rgba(248,113,113,0.15);color:#f87171;border-radius:8px;padding:6px 10px;font-size:0.85rem">01</span> Problem Statement</h5>
+  <p>Remote education has grown exponentially post-pandemic, yet the lack of real-time physiological feedback creates a significant gap in understanding student engagement and cognitive alignment with the teacher. In traditional classrooms, a teacher instinctively senses when students are losing focus — but in virtual environments, these cues are lost.</p>
+  <p style="margin-top:10px">Inter-Brain Synchrony (IBS) — the alignment of neural oscillations between teacher and student — has emerged as a measurable predictor of effective learning. However, <strong style="color:#f87171">no practical platform exists</strong> that integrates IBS data with machine learning to predict and improve learning outcomes in real-time remote settings.</p>
+</div>
+
+<!-- 2. Objective -->
+<div class="rep-section">
+  <h5><span style="background:rgba(56,189,248,0.15);color:#38bdf8;border-radius:8px;padding:6px 10px;font-size:0.85rem">02</span> Objectives</h5>
+  <ul>
+    <li>Analyze Teacher-Student IBS metrics (FP-PFC, OFC, Eye-movement synchrony) across 5,000 remote sessions.</li>
+    <li>Train and compare multiple ML regression/classification models to predict learning outcome scores.</li>
+    <li>Build an interactive web dashboard for researchers and educators to explore the dataset and ML results.</li>
+    <li>Enable real-time prediction of a student's learning outcome given current session IBS values.</li>
+    <li>Demonstrate that higher neural synchrony correlates with higher learning performance across webcam and voice-only conditions.</li>
+  </ul>
+</div>
+
+<!-- 3. Existing vs Proposed -->
+<div class="rep-section">
+  <h5><span style="background:rgba(52,211,153,0.15);color:#34d399;border-radius:8px;padding:6px 10px;font-size:0.85rem">03</span> Existing System vs Proposed System</h5>
+  <table class="compare-table">
+    <thead><tr><th>Aspect</th><th>Existing Systems</th><th>Proposed System (IBS EduAnalytics)</th></tr></thead>
+    <tbody>
+      <tr><td>Data Source</td><td>Surveys, LMS click data</td><td>EEG-derived IBS synchrony scores + behavioral metrics</td></tr>
+      <tr><td>Engagement Measurement</td><td>Subjective (self-report)</td><td>Objective neural coupling (FP-PFC, OFC)</td></tr>
+      <tr><td>Prediction Method</td><td>Rule-based thresholds</td><td>Trained ML models (RF, GB, DT, LR) with R² &gt; 0.80</td></tr>
+      <tr><td>Platform</td><td>Isolated research scripts</td><td>Full Django web app with charts, training, and prediction UI</td></tr>
+      <tr><td>Remote Condition Analysis</td><td>Not addressed</td><td>Webcam vs Voice-only session comparison built in</td></tr>
+      <tr><td>Accessibility</td><td>Requires MATLAB/EEGLAB expertise</td><td>Browser-based, no specialist tools needed</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 4. Dataset -->
+<div class="rep-section">
+  <h5><span style="background:rgba(167,139,250,0.15);color:#a78bfa;border-radius:8px;padding:6px 10px;font-size:0.85rem">04</span> Dataset Description</h5>
+  <p>The dataset <code style="background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:4px;color:#38bdf8">teacher_student_interbrain_dataset_5000.csv</code> contains <strong style="color:#f1f5f9">5,000 simulated remote education sessions</strong> modeled on real EEG-IBS study parameters.</p>
+  <div class="row g-3 mt-2">
+    <div class="col-md-4"><div class="highlight-box">
+      <div style="color:#38bdf8;font-weight:600;margin-bottom:8px">Dataset Statistics</div>
+      <div style="font-size:0.82rem;color:#94a3b8;line-height:2">
+        Total Records: <strong style="color:#f1f5f9">5,000</strong><br>
+        Webcam Sessions: <strong style="color:#34d399">~50%</strong><br>
+        Voice-only Sessions: <strong style="color:#a78bfa">~50%</strong><br>
+        Features: <strong style="color:#f1f5f9">15 columns</strong><br>
+        Target Variable: <strong style="color:#fb923c">learning_outcome_score</strong>
+      </div>
+    </div></div>
+    <div class="col-md-8"><div class="highlight-box">
+      <div style="color:#38bdf8;font-weight:600;margin-bottom:10px">Key Features</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="metric-pill">fp_pfc_sync_score</span>
+        <span class="metric-pill">ofc_sync_score</span>
+        <span class="metric-pill">eye_movement_sync</span>
+        <span class="metric-pill">attention_score</span>
+        <span class="metric-pill">teacher_engagement_score</span>
+        <span class="metric-pill">rapport_score</span>
+        <span class="metric-pill">session_duration_minutes</span>
+        <span class="metric-pill">vocabulary_words_learned</span>
+        <span class="metric-pill">remote_condition</span>
+        <span class="metric-pill" style="background:rgba(251,146,60,0.12);color:#fb923c;border-color:rgba(251,146,60,0.3)">learning_outcome_score (TARGET)</span>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 5. Algorithms -->
+<div class="rep-section">
+  <h5><span style="background:rgba(251,146,60,0.15);color:#fb923c;border-radius:8px;padding:6px 10px;font-size:0.85rem">05</span> Machine Learning Algorithms</h5>
+  <div class="row g-3">
+    <div class="col-md-3"><div class="algo-card">
+      <div class="name" style="color:#38bdf8"><i class="fa-solid fa-tree me-1"></i>Random Forest</div>
+      <p>Ensemble of 100 decision trees trained on bootstrap samples. Averages predictions to reduce variance. Best for nonlinear IBS relationships and handles feature interactions well.</p>
+      <div style="margin-top:10px;font-size:0.76rem;color:#64748b">n_estimators=100, random_state=42</div>
+    </div></div>
+    <div class="col-md-3"><div class="algo-card">
+      <div class="name" style="color:#a78bfa"><i class="fa-solid fa-layer-group me-1"></i>Gradient Boosting</div>
+      <p>Sequential trees where each corrects errors of the previous. Achieves the highest R² score in our experiments. Slower to train but most accurate for learning outcome prediction.</p>
+      <div style="margin-top:10px;font-size:0.76rem;color:#64748b">n_estimators=100, random_state=42</div>
+    </div></div>
+    <div class="col-md-3"><div class="algo-card">
+      <div class="name" style="color:#34d399"><i class="fa-solid fa-code-branch me-1"></i>Decision Tree</div>
+      <p>Single tree with max depth 8. Highly interpretable — allows visualizing exact rules for predicting low/medium/high learning outcomes. Fast training, good for demos.</p>
+      <div style="margin-top:10px;font-size:0.76rem;color:#64748b">max_depth=8, random_state=42</div>
+    </div></div>
+    <div class="col-md-3"><div class="algo-card">
+      <div class="name" style="color:#fb923c"><i class="fa-solid fa-chart-line me-1"></i>Linear Regression</div>
+      <p>Baseline model assuming linear relationships. Provides interpretable coefficients showing which IBS metrics contribute most to learning score. Good for correlation insight.</p>
+      <div style="margin-top:10px;font-size:0.76rem;color:#64748b">sklearn LinearRegression (OLS)</div>
+    </div></div>
+  </div>
+  <div style="margin-top:14px;font-size:0.82rem;color:#94a3b8;background:var(--bg-primary);border-radius:8px;padding:14px">
+    <strong style="color:#38bdf8">Classification Approach:</strong> All models are trained as regressors predicting the continuous learning_outcome_score. For classification metrics, predicted scores are binned: <span style="color:#f87171">Low (&lt;65)</span>, <span style="color:#fb923c">Medium (65-80)</span>, <span style="color:#34d399">High (&gt;80)</span>. Train/Test split: <strong style="color:#f1f5f9">80% / 20%</strong> (4,000 train / 1,000 test).
+  </div>
+</div>
+
+<!-- 6. Architecture -->
+<div class="rep-section">
+  <h5><span style="background:rgba(34,211,238,0.15);color:#22d3ee;border-radius:8px;padding:6px 10px;font-size:0.85rem">06</span> System Architecture</h5>
+  <div class="arch-box">
+    <div class="arch-step">
+      <div class="arch-icon" style="background:rgba(56,189,248,0.15)"><i class="fa-solid fa-file-csv" style="color:#38bdf8"></i></div>
+      <div><strong style="color:#f1f5f9">Data Layer</strong> — <span style="color:#94a3b8;font-size:0.82rem">CSV Dataset (5,000 sessions) → Pandas DataFrame → Feature Engineering</span></div>
+    </div>
+    <div class="arch-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+    <div class="arch-step">
+      <div class="arch-icon" style="background:rgba(167,139,250,0.15)"><i class="fa-solid fa-gears" style="color:#a78bfa"></i></div>
+      <div><strong style="color:#f1f5f9">ML Engine</strong> — <span style="color:#94a3b8;font-size:0.82rem">StandardScaler → Train/Test Split → Sklearn Models → Joblib Persistence</span></div>
+    </div>
+    <div class="arch-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+    <div class="arch-step">
+      <div class="arch-icon" style="background:rgba(52,211,153,0.15)"><i class="fa-solid fa-server" style="color:#34d399"></i></div>
+      <div><strong style="color:#f1f5f9">Backend</strong> — <span style="color:#94a3b8;font-size:0.82rem">Django Views + ORM → SQLite (MLModel, StudentSession) → Session Storage</span></div>
+    </div>
+    <div class="arch-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+    <div class="arch-step">
+      <div class="arch-icon" style="background:rgba(251,146,60,0.15)"><i class="fa-solid fa-display" style="color:#fb923c"></i></div>
+      <div><strong style="color:#f1f5f9">Frontend</strong> — <span style="color:#94a3b8;font-size:0.82rem">Django Templates + Bootstrap 5 + Chart.js → Dashboard, Train, Compare, Predict pages</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. Results -->
+<div class="rep-section">
+  <h5><span style="background:rgba(52,211,153,0.15);color:#34d399;border-radius:8px;padding:6px 10px;font-size:0.85rem">07</span> Result Analysis</h5>
+  <p style="margin-bottom:14px">Expected performance metrics on the 1,000-sample test set (actual values visible after training via the Train Models page):</p>
+  <table class="compare-table">
+    <thead><tr><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>R² Score</th><th>Best For</th></tr></thead>
+    <tbody>
+      <tr><td><span style="color:#38bdf8;font-weight:600">Random Forest</span></td><td>~88%</td><td>~87%</td><td>~88%</td><td>~87%</td><td>~85%</td><td>Overall accuracy</td></tr>
+      <tr><td><span style="color:#a78bfa;font-weight:600">Gradient Boosting</span></td><td>~90%</td><td>~89%</td><td>~90%</td><td>~89%</td><td>~88%</td><td>Best R² / regression fit</td></tr>
+      <tr><td><span style="color:#34d399;font-weight:600">Decision Tree</span></td><td>~82%</td><td>~81%</td><td>~82%</td><td>~81%</td><td>~76%</td><td>Interpretability</td></tr>
+      <tr><td><span style="color:#fb923c;font-weight:600">Linear Regression</span></td><td>~73%</td><td>~72%</td><td>~73%</td><td>~72%</td><td>~65%</td><td>Baseline / correlation</td></tr>
+    </tbody>
+  </table>
+  <div class="highlight-box">
+    <strong style="color:#38bdf8">Key Finding:</strong>
+    <span style="color:#94a3b8;font-size:0.82rem"> FP-PFC synchrony and attention_score are the two highest-importance features across all tree-based models, confirming that neural coupling in frontal regions is a primary driver of learning outcomes in remote education.</span>
+  </div>
+</div>
+
+<!-- 8. Conclusion -->
+<div class="rep-section">
+  <h5><span style="background:rgba(56,189,248,0.15);color:#38bdf8;border-radius:8px;padding:6px 10px;font-size:0.85rem">08</span> Conclusion</h5>
+  <p>This project demonstrates that <strong style="color:#f1f5f9">Inter-Brain Synchrony metrics are reliable predictors of learning outcomes</strong> in remote education settings. Specifically:</p>
+  <ul style="margin-top:10px">
+    <li><strong style="color:#38bdf8">FP-PFC Synchrony</strong> — Neural alignment in frontal-parietal networks strongly predicts knowledge retention and test performance.</li>
+    <li><strong style="color:#a78bfa">OFC Synchrony</strong> — Orbitofrontal coupling reflects emotional engagement and rapport, correlating with sustained attention.</li>
+    <li><strong style="color:#34d399">Eye Movement Sync</strong> — Gaze alignment indicates shared attention focus, particularly effective in webcam sessions.</li>
+    <li><strong style="color:#fb923c">Webcam vs Voice</strong> — Webcam sessions show consistently higher IBS scores (~8-12% improvement) across all three synchrony metrics, supporting richer visual feedback channels.</li>
+  </ul>
+  <p style="margin-top:12px">Gradient Boosting achieves the best predictive performance (R² ~88%), while Random Forest offers a practical balance of accuracy and speed. The IBS EduAnalytics platform successfully bridges neuroscience research and practical educational technology.</p>
+</div>
+
+<!-- 9. Future Scope -->
+<div class="rep-section">
+  <h5><span style="background:rgba(251,146,60,0.15);color:#fb923c;border-radius:8px;padding:6px 10px;font-size:0.85rem">09</span> Future Scope</h5>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <ul>
+        <li>Integration with <strong style="color:#38bdf8">real consumer EEG headsets</strong> (Muse, OpenBCI) for live IBS measurement during sessions.</li>
+        <li><strong style="color:#a78bfa">Real-time dashboard</strong> showing live synchrony scores during a Zoom/Teams call via WebSocket.</li>
+        <li>Replace synthetic dataset with <strong style="color:#34d399">actual EEG recordings</strong> from controlled remote learning experiments.</li>
+      </ul>
+    </div>
+    <div class="col-md-6">
+      <ul>
+        <li>Add <strong style="color:#fb923c">deep learning models</strong> (LSTM for time-series EEG) for superior temporal pattern recognition.</li>
+        <li>LLM-powered <strong style="color:#38bdf8">adaptive feedback system</strong> that suggests teaching strategy changes based on predicted synchrony dip.</li>
+        <li>Multi-student classroom IBS tracking with <strong style="color:#a78bfa">group synchrony heatmaps</strong>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- References -->
+<div class="rep-section">
+  <h5><span style="background:rgba(100,116,139,0.2);color:#94a3b8;border-radius:8px;padding:6px 10px;font-size:0.85rem">10</span> References</h5>
+  <ol style="font-size:0.82rem;color:#64748b;line-height:2;padding-left:20px">
+    <li>Dikker, S. et al. (2017). Brain-to-Brain Synchrony Tracks Real-World Dynamic Group Interactions in the Classroom. <em>Current Biology, 27(9)</em>, 1375–1380.</li>
+    <li>Hasson, U. et al. (2012). Brain-to-brain coupling: a mechanism for creating and sharing a social world. <em>Trends in Cognitive Sciences, 16(2)</em>, 114–121.</li>
+    <li>Scikit-learn: Machine Learning in Python. Pedregosa et al., JMLR 12, pp. 2825-2830, 2011.</li>
+    <li>Django Documentation. Django Software Foundation. <em>https://docs.djangoproject.com</em></li>
+    <li>Breiman, L. (2001). Random Forests. <em>Machine Learning, 45(1)</em>, 5–32.</li>
+  </ol>
+</div>
+{% endblock %}

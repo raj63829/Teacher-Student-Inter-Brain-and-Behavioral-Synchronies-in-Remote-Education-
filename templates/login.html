@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — IBS EduAnalytics</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#060e1f;color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Inter','Segoe UI',sans-serif;overflow:hidden;position:relative}
+#neural-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glow-blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.22;animation:blobFloat 8s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+.gb1{width:500px;height:500px;background:#38bdf8;top:-120px;left:-120px;animation-delay:0s}
+.gb2{width:420px;height:420px;background:#a78bfa;bottom:-100px;right:-80px;animation-delay:-3s}
+.gb3{width:300px;height:300px;background:#34d399;top:45%;left:55%;animation-delay:-6s}
+@keyframes blobFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,20px) scale(1.08)}}
+.login-wrapper{position:relative;z-index:10;width:100%;max-width:440px;padding:20px;animation:cardUp .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes cardUp{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.login-card{background:rgba(30,41,59,.75);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:44px 40px;box-shadow:0 0 0 1px rgba(56,189,248,.08),0 24px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.login-logo{text-align:center;margin-bottom:36px}
+.logo-icon-wrap{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#0ea5e9,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;box-shadow:0 8px 32px rgba(56,189,248,.35);animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 8px 32px rgba(56,189,248,.35)}50%{box-shadow:0 8px 48px rgba(167,139,250,.5)}}
+.login-logo h4{font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.login-logo p{font-size:.78rem;color:#64748b;letter-spacing:.04em}
+.form-group{margin-bottom:20px}
+label{font-size:.8rem;color:#94a3b8;margin-bottom:8px;display:block;font-weight:500;letter-spacing:.03em;text-transform:uppercase}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#475569;font-size:.9rem;pointer-events:none;transition:color .2s}
+input[type=text],input[type=password]{background:rgba(15,23,42,.7);border:1px solid #334155;color:#f1f5f9;border-radius:10px;padding:12px 14px 12px 40px;width:100%;font-size:.9rem;font-family:'Inter',sans-serif;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=password]:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12);background:rgba(15,23,42,.9)}
+.btn-login{background:linear-gradient(135deg,#0ea5e9,#7c3aed);color:#fff;font-weight:700;border:none;border-radius:10px;padding:13px;width:100%;font-size:.95rem;font-family:'Inter',sans-serif;cursor:pointer;transition:all .25s;margin-top:8px;letter-spacing:.02em;box-shadow:0 4px 20px rgba(56,189,248,.25)}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,58,237,.4)}
+.hint{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.18);border-radius:10px;padding:14px 16px;margin-top:22px;font-size:.8rem;color:#64748b}
+.hint strong{color:#38bdf8}
+.cred-row{display:flex;gap:16px;margin-top:8px}
+.cred-item{display:flex;flex-direction:column}
+.cred-label{font-size:.7rem;color:#475569;text-transform:uppercase;letter-spacing:.05em}
+.cred-val{font-size:.85rem;font-weight:600;color:#f1f5f9;background:rgba(255,255,255,.05);border-radius:5px;padding:2px 8px;margin-top:3px;font-family:'Courier New',monospace}
+.error-box{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#f87171;padding:11px 14px;border-radius:10px;font-size:.85rem;margin-bottom:20px;display:flex;align-items:center;gap:8px;animation:shake .4s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+.tagline-strip{text-align:center;margin-top:24px;font-size:.73rem;color:#334155;letter-spacing:.06em}
+.tagline-strip span{color:#475569}
+</style>
+</head>
+<body>
+<div class="glow-blob gb1"></div>
+<div class="glow-blob gb2"></div>
+<div class="glow-blob gb3"></div>
+<canvas id="neural-bg"></canvas>
+
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon-wrap"><i class="fa-solid fa-brain" style="color:white"></i></div>
+      <h4>IBS EduAnalytics</h4>
+      <p>Teacher-Student Inter-Brain Synchrony Platform</p>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-box">
+      <i class="fa-solid fa-circle-exclamation"></i> Invalid username or password.
+    </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Username</label>
+        <div class="input-wrap">
+          <input type="text" name="username" placeholder="Enter username" autofocus required>
+          <i class="fa-solid fa-user input-icon"></i>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" name="password" placeholder="Enter password" required>
+          <i class="fa-solid fa-lock input-icon"></i>
+        </div>
+      </div>
+      <button type="submit" class="btn-login">
+        <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+      </button>
+    </form>
+
+    <div class="hint">
+      <strong><i class="fa-solid fa-circle-info me-1"></i> Demo Credentials</strong>
+      <div class="cred-row">
+        <div class="cred-item">
+          <span class="cred-label">Username</span>
+          <span class="cred-val">admin</span>
+        </div>
+        <div class="cred-item">
+          <span class="cred-label">Password</span>
+          <span class="cred-val">admin123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tagline-strip"><span>IBS EduAnalytics</span> &nbsp;|&nbsp; Remote Education Research Platform</div>
+</div>
+
+<script>
+const canvas=document.getElementById('neural-bg');
+const ctx=canvas.getContext('2d');
+let W,H,nodes=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+function initNodes(n=55){nodes=[];for(let i=0;i<n;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*2+1.5,pulse:Math.random()*Math.PI*2})}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<160){ctx.beginPath();ctx.strokeStyle=`rgba(56,189,248,${(1-d/160)*.18})`;ctx.lineWidth=1;ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke()}
+    }
+  }
+  nodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;n.pulse+=.03;
+    if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+    const g=.5+.5*Math.sin(n.pulse);
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=`rgba(56,189,248,${.3+g*.4})`;ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize',()=>{resize();initNodes()});
+resize();initNodes();draw();
+</script>
+</body>
+</html>

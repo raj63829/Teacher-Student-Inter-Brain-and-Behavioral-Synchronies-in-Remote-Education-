@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Compare Models{% endblock %}
+{% block page_title %}<i class="fa-solid fa-code-compare me-2" style="color:#38bdf8"></i>Model Comparison{% endblock %}
+
+{% block content %}
+{% if trained_models %}
+<!-- Summary Table -->
+<div class="card-dark mb-4">
+  <div class="card-header">All Trained Models</div>
+  <div class="card-body p-0">
+    <table class="table-dark-custom">
+      <thead><tr>
+        <th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>R² Score</th><th>Trained</th>
+      </tr></thead>
+      <tbody>
+      {% for m in trained_models %}
+      <tr>
+        <td><span class="badge-blue">{{ m.algorithm }}</span></td>
+        <td><strong style="color:{% if m.accuracy >= 80 %}#34d399{% elif m.accuracy >= 65 %}#fb923c{% else %}#f87171{% endif %}">{{ m.accuracy }}%</strong></td>
+        <td>{{ m.precision }}%</td>
+        <td>{{ m.recall }}%</td>
+        <td>{{ m.f1_score }}%</td>
+        <td>{{ m.r2_score }}%</td>
+        <td style="color:#94a3b8; font-size:0.8rem">{{ m.trained_at|date:"M d, H:i" }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-bar me-2" style="color:#38bdf8"></i>Accuracy &amp; F1 Comparison (Bar)</div>
+      <div class="card-body"><canvas id="barChart" height="140"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-chart-line me-2" style="color:#34d399"></i>All Metrics Comparison (Line)</div>
+      <div class="card-body"><canvas id="lineChart" height="140"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-spider me-2" style="color:#a78bfa"></i>Radar &mdash; Model Profiles</div>
+      <div class="card-body"><canvas id="radarChart" height="180"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-trophy me-2" style="color:#fb923c"></i>Best Model by Metric</div>
+      <div class="card-body" id="bestMetrics" style="font-size:0.88rem"></div>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div style="text-align:center; padding:80px 20px; color:var(--text-muted)">
+  <i class="fa-solid fa-robot" style="font-size:3rem; margin-bottom:16px; display:block"></i>
+  <h5>No models trained yet</h5>
+  <p>Train at least one model to see comparisons.</p>
+  <a href="{% url 'train_model' %}" class="btn-primary-custom" style="text-decoration:none">Train First Model →</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const data = {{ comparison|safe }};
+if (data.length > 0) {
+  const labels = data.map(d => d.name);
+  const colors = ['rgba(56,189,248,0.8)', 'rgba(52,211,153,0.8)', 'rgba(167,139,250,0.8)', 'rgba(251,146,60,0.8)'];
+  const bColors = ['#38bdf8','#34d399','#a78bfa','#fb923c'];
+
+  // Bar chart
+  new Chart(document.getElementById('barChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Accuracy', data: data.map(d => d.accuracy), backgroundColor: 'rgba(56,189,248,0.7)', borderRadius: 5 },
+        { label: 'F1-Score', data: data.map(d => d.f1_score), backgroundColor: 'rgba(52,211,153,0.7)', borderRadius: 5 },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+      scales: { x: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } }, y: { ticks: { color:'#94a3b8', callback: v => v+'%' }, grid: { color:'#334155' } } }
+    }
+  });
+
+  // Line chart
+  new Chart(document.getElementById('lineChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Accuracy', data: data.map(d => d.accuracy), borderColor:'#38bdf8', tension: 0.4, fill: false, pointRadius: 5 },
+        { label: 'Precision', data: data.map(d => d.precision), borderColor:'#a78bfa', tension: 0.4, fill: false, pointRadius: 5 },
+        { label: 'Recall', data: data.map(d => d.recall), borderColor:'#34d399', tension: 0.4, fill: false, pointRadius: 5 },
+        { label: 'F1', data: data.map(d => d.f1_score), borderColor:'#fb923c', tension: 0.4, fill: false, pointRadius: 5 },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+      scales: { x: { ticks: { color:'#94a3b8' }, grid: { color:'#334155' } }, y: { ticks: { color:'#94a3b8', callback: v => v+'%' }, grid: { color:'#334155' } } }
+    }
+  });
+
+  // Radar
+  new Chart(document.getElementById('radarChart').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score', 'R²'],
+      datasets: data.map((d, i) => ({
+        label: d.name,
+        data: [d.accuracy, d.precision, d.recall, d.f1_score, d.r2_score],
+        borderColor: bColors[i % 4], backgroundColor: colors[i % 4].replace('0.8','0.15'),
+        pointBackgroundColor: bColors[i % 4]
+      }))
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+      scales: { r: { ticks: { color:'#94a3b8', backdropColor:'transparent' }, grid: { color:'#334155' }, pointLabels: { color:'#94a3b8' } } }
+    }
+  });
+
+  // Best model analysis
+  const metrics = ['accuracy','precision','recall','f1_score','r2_score'];
+  const mNames = ['Accuracy','Precision','Recall','F1-Score','R² Score'];
+  const colors2 = ['#34d399','#38bdf8','#a78bfa','#fb923c','#22d3ee'];
+  let html = '';
+  metrics.forEach((m, i) => {
+    const best = data.reduce((a, b) => a[m] > b[m] ? a : b);
+    html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #334155">
+      <span style="color:#94a3b8">${mNames[i]}</span>
+      <div>
+        <span style="color:${colors2[i]}; font-weight:700">${best[m]}%</span>
+        <span style="background:rgba(255,255,255,0.05); border-radius:4px; padding:2px 8px; font-size:0.76rem; margin-left:8px">${best.name}</span>
+      </div>
+    </div>`;
+  });
+  document.getElementById('bestMetrics').innerHTML = html;
+}
+</script>
+{% endblock %}

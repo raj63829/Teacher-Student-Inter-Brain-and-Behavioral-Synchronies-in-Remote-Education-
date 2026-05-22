@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Model Results — {{ metrics.algo_name }}{% endblock %}
+{% block page_title %}<i class="fa-solid fa-clipboard-list me-2" style="color:#38bdf8"></i>Model Results: {{ metrics.algo_name }}{% endblock %}
+
+{% block content %}
+<!-- Metrics Row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="metric-box">
+      <div class="m-value" style="color:#34d399">{{ metrics.accuracy }}%</div>
+      <div class="m-label">Accuracy</div>
+      <div class="prog-bar mt-2"><div class="prog-fill" style="width:{{ metrics.accuracy }}%; background:#34d399"></div></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-box">
+      <div class="m-value" style="color:#38bdf8">{{ metrics.precision }}%</div>
+      <div class="m-label">Precision</div>
+      <div class="prog-bar mt-2"><div class="prog-fill" style="width:{{ metrics.precision }}%; background:#38bdf8"></div></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-box">
+      <div class="m-value" style="color:#a78bfa">{{ metrics.recall }}%</div>
+      <div class="m-label">Recall</div>
+      <div class="prog-bar mt-2"><div class="prog-fill" style="width:{{ metrics.recall }}%; background:#a78bfa"></div></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="metric-box">
+      <div class="m-value" style="color:#fb923c">{{ metrics.f1_score }}%</div>
+      <div class="m-label">F1-Score</div>
+      <div class="prog-bar mt-2"><div class="prog-fill" style="width:{{ metrics.f1_score }}%; background:#fb923c"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Regression Metrics -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card-dark h-100">
+      <div class="card-header"><i class="fa-solid fa-ruler-combined me-2" style="color:#38bdf8"></i>Regression Metrics</div>
+      <div class="card-body">
+        <table class="table-dark-custom">
+          <tr><td style="color:#94a3b8">MSE</td><td style="text-align:right; font-weight:600; color:#f87171">{{ metrics.mse }}</td></tr>
+          <tr><td style="color:#94a3b8">RMSE</td><td style="text-align:right; font-weight:600; color:#fb923c">{{ metrics.rmse }}</td></tr>
+          <tr><td style="color:#94a3b8">MAE</td><td style="text-align:right; font-weight:600; color:#fbbf24">{{ metrics.mae }}</td></tr>
+          <tr><td style="color:#94a3b8">R² Score</td><td style="text-align:right; font-weight:600; color:#34d399">{{ metrics.r2_score }}%</td></tr>
+        </table>
+        <div style="margin-top:20px; padding:14px; background:var(--bg-primary); border-radius:8px; font-size:0.8rem; color:#94a3b8">
+          <strong style="color:#38bdf8">Classification approach:</strong><br>
+          Scores &lt; 65 → Low | 65–80 → Medium | &gt;80 → High<br>
+          Metrics computed on 1,000 test samples.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-table-cells me-2" style="color:#a78bfa"></i>Confusion Matrix</div>
+      <div class="card-body" style="text-align:center">
+        {% if metrics.cm_image %}
+          <img src="data:image/png;base64,{{ metrics.cm_image }}" alt="Confusion Matrix" style="max-width:100%; border-radius:8px">
+        {% else %}
+          <div style="color:#94a3b8; padding:40px">Train model to see confusion matrix</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-dark">
+      <div class="card-header"><i class="fa-solid fa-arrow-trend-up me-2" style="color:#34d399"></i>Actual vs Predicted</div>
+      <div class="card-body" style="text-align:center">
+        {% if metrics.scatter_image %}
+          <img src="data:image/png;base64,{{ metrics.scatter_image }}" alt="Scatter Plot" style="max-width:100%; border-radius:8px">
+        {% else %}
+          <div style="color:#94a3b8; padding:40px">Train model to see scatter plot</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric Bars Chart -->
+<div class="card-dark">
+  <div class="card-header"><i class="fa-solid fa-chart-bar me-2" style="color:#38bdf8"></i>Performance Metrics Chart</div>
+  <div class="card-body">
+    <canvas id="metricsChart" height="60"></canvas>
+  </div>
+</div>
+
+<div class="d-flex gap-3 mt-4">
+  <a href="{% url 'train_model' %}" class="btn-outline-custom" style="text-decoration:none">← Train Another</a>
+  <a href="{% url 'compare_models' %}" class="btn-primary-custom" style="text-decoration:none">Compare All Models →</a>
+  <a href="{% url 'predict' %}" class="btn-outline-custom" style="text-decoration:none; color:#a78bfa; border-color:#a78bfa">Make Prediction →</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('metricsChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score', 'R² Score'],
+    datasets: [{
+      label: '{{ metrics.algo_name }}',
+      data: [{{ metrics.accuracy }}, {{ metrics.precision }}, {{ metrics.recall }}, {{ metrics.f1_score }}, {{ metrics.r2_score }}],
+      backgroundColor: ['rgba(52,211,153,0.7)', 'rgba(56,189,248,0.7)', 'rgba(167,139,250,0.7)', 'rgba(251,146,60,0.7)', 'rgba(34,211,238,0.7)'],
+      borderColor: ['#34d399','#38bdf8','#a78bfa','#fb923c','#22d3ee'],
+      borderWidth: 1, borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+      y: { min: 0, max: 100, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#334155' } }
+    }
+  }
+});
+</script>
+{% endblock %}

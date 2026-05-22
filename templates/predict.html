@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Predict — IBS EduAnalytics{% endblock %}
+{% block page_title %}<i class="fa-solid fa-wand-magic-sparkles me-2" style="color:#a78bfa"></i>Learning Outcome Prediction{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card-dark">
+      <div class="card-header">Input Features</div>
+      <div class="card-body">
+        {% if not algorithms %}
+          <div style="text-align:center; padding:24px; color:#94a3b8">
+            No models trained yet.<br>
+            <a href="{% url 'train_model' %}" style="color:#38bdf8">Train a model first →</a>
+          </div>
+        {% else %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Model</label>
+            <select name="algorithm" class="form-control-dark">
+              {% for a in algorithms %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
+            </select>
+          </div>
+          <div style="padding:12px; background:var(--bg-primary); border-radius:8px; margin-bottom:16px; font-size:0.8rem">
+            <strong style="color:#38bdf8">IBS Scores</strong> <span style="color:#94a3b8">(0.0 – 1.0)</span>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label">FP-PFC Sync</label>
+              <input type="number" name="fp_pfc" step="0.001" min="0" max="1" value="0.5" class="form-control-dark">
+            </div>
+            <div class="col-6">
+              <label class="form-label">OFC Sync</label>
+              <input type="number" name="ofc" step="0.001" min="0" max="1" value="0.5" class="form-control-dark">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Eye Movement Sync</label>
+              <input type="number" name="eye" step="0.001" min="0" max="1" value="0.5" class="form-control-dark">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Attention Score (0-100)</label>
+              <input type="number" name="attention" step="1" min="0" max="100" value="75" class="form-control-dark">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Teacher Engagement (0-10)</label>
+              <input type="number" name="engagement" step="0.1" min="0" max="10" value="7.0" class="form-control-dark">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Session Duration (min)</label>
+              <input type="number" name="duration" step="1" min="10" max="180" value="60" class="form-control-dark">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Vocabulary Words Learned</label>
+              <input type="number" name="vocab" step="1" min="0" max="100" value="20" class="form-control-dark">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary-custom w-100">
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Predict Learning Outcome
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    {% if result %}
+    <div class="pred-result pred-{{ result.class|lower }} mb-4">
+      <div style="font-size:0.85rem; color:#94a3b8; margin-bottom:8px">PREDICTED LEARNING SCORE</div>
+      <div class="pred-score" style="color:{% if result.class == 'High' %}#34d399{% elif result.class == 'Medium' %}#fb923c{% else %}#f87171{% endif %}">
+        {{ result.score }}
+      </div>
+      <div style="font-size:1.2rem; font-weight:700; margin-top:8px; color:{% if result.class == 'High' %}#34d399{% elif result.class == 'Medium' %}#fb923c{% else %}#f87171{% endif %}">
+        {{ result.class }} Performance
+      </div>
+      <div style="font-size:0.82rem; color:#94a3b8; margin-top:8px">
+        Model: <strong>{{ result.algo }}</strong>
+      </div>
+    </div>
+
+    <div class="card-dark mb-3">
+      <div class="card-header">Input Summary</div>
+      <div class="card-body p-0">
+        <table class="table-dark-custom">
+          <tr><td style="color:#94a3b8">FP-PFC Sync</td><td style="text-align:right">{{ result.features.fp_pfc_sync_score }}</td></tr>
+          <tr><td style="color:#94a3b8">OFC Sync</td><td style="text-align:right">{{ result.features.ofc_sync_score }}</td></tr>
+          <tr><td style="color:#94a3b8">Eye Movement Sync</td><td style="text-align:right">{{ result.features.eye_movement_sync }}</td></tr>
+          <tr><td style="color:#94a3b8">Attention Score</td><td style="text-align:right">{{ result.features.attention_score }}</td></tr>
+          <tr><td style="color:#94a3b8">Teacher Engagement</td><td style="text-align:right">{{ result.features.teacher_engagement_score }}</td></tr>
+          <tr><td style="color:#94a3b8">Session Duration</td><td style="text-align:right">{{ result.features.session_duration_minutes }} min</td></tr>
+          <tr><td style="color:#94a3b8">Vocabulary Learned</td><td style="text-align:right">{{ result.features.vocabulary_words_learned }} words</td></tr>
+        </table>
+      </div>
+    </div>
+    <canvas id="featChart" height="130"></canvas>
+    {% else %}
+    <div style="padding:60px 20px; text-align:center; color:#94a3b8; background:var(--bg-secondary); border-radius:12px; border:1px solid var(--border)">
+      <i class="fa-solid fa-wand-magic-sparkles" style="font-size:3rem; margin-bottom:16px; display:block; color:#a78bfa"></i>
+      <h5>Enter input values and click Predict</h5>
+      <p>The model will predict the expected learning outcome score based on IBS and behavioral features.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if result %}
+<script>
+new Chart(document.getElementById('featChart').getContext('2d'), {
+  type: 'radar',
+  data: {
+    labels: ['FP-PFC', 'OFC Sync', 'Eye Sync', 'Attention', 'Engagement'],
+    datasets: [{
+      label: 'Input Values (normalized)',
+      data: [
+        {{ result.features.fp_pfc_sync_score }},
+        {{ result.features.ofc_sync_score }},
+        {{ result.features.eye_movement_sync }},
+        {{ result.features.attention_score|floatformat:2 }} / 100,
+        {{ result.features.teacher_engagement_score|floatformat:2 }} / 10,
+      ],
+      borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.15)', pointBackgroundColor: '#a78bfa'
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8' } } },
+    scales: { r: { min: 0, max: 1, ticks: { color:'#94a3b8', backdropColor:'transparent' }, grid: { color:'#334155' }, pointLabels: { color:'#94a3b8' } } }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}
